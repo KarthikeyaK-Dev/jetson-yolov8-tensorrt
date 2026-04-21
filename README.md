@@ -35,29 +35,13 @@ Edge AI perception pipeline turning a CSI camera stream into labeled detections 
 
 ## Architecture
 
-```
-┌──────────────┐   CSI     ┌──────────────┐   BGR    ┌────────────────┐
-│  IMX708 cam  ├──────────►│  GStreamer   ├─────────►│  Preprocessor  │
-└──────────────┘           │  capture     │          │  (resize,      │
-                           └──────────────┘          │   normalize)   │
-                                                     └───────┬────────┘
-                                                             │
-                                                             ▼
-                                                     ┌────────────────┐
-                                                     │  TensorRT INT8 │
-                                                     │  YOLOv8 engine │
-                                                     └───────┬────────┘
-                                                             │
-                                                             ▼
-                                                     ┌────────────────┐
-                                                     │  Postprocess   │
-                                                     │  (NMS, decode) │
-                                                     └───────┬────────┘
-                                                             │
-┌──────────────────────────────────────┐  /detections        │
-│  ROS 2 consumers (Nav2, obstacle,    │◄────────────────────┘
-│  tracking, behavior tree)            │
-└──────────────────────────────────────┘
+```mermaid
+flowchart LR
+    CAM[IMX708 CSI Camera] -->|CSI| GS[GStreamer Capture]
+    GS -->|BGR frame| PRE[Preprocessor<br/>resize + normalize]
+    PRE --> TRT[TensorRT INT8<br/>YOLOv8 Engine]
+    TRT --> POST[Postprocess<br/>NMS + decode]
+    POST -->|/detections| ROS[ROS 2 Consumers<br/>Nav2, Tracking, Behavior Tree]
 ```
 
 ---
